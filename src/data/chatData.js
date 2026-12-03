@@ -1,5 +1,7 @@
 export const quickPrompts = [
   'What is the tariff percentage of horses for polo?',
+  'Classify a 2-inch industrial stainless steel ball valve, hand-operated with a lever for water pipelines.',
+  'Calculate the Indian customs duty and effective tariff % for CIF USD 5,000 at 85 INR/USD with 7.5% BCD and 18% IGST.',
   'What is the HS Code for internal combustion engines (ICE)?',
   'Which section and chapter of ITC talks about tariff for live animals?',
 ]
@@ -9,24 +11,6 @@ export const initialMessages = [
     id: 1,
     sender: 'bot',
     text:
-      'Hello! I can help you estimate duties, explain HS codes. Ask me about a product\'s tariff or HS code.',
+      'Hello! I am **TariffFlow AI** powered by **Hierarchical Customs RAG v0.80** (`chroma_db_m3_8_v0.80` + BGE-M3) and **Customs Agent V1.7**.\n\nAsk me to classify products to 8-digit ITC-HS codes, calculate Indian Customs duties (`BCD + SWS + IGST`), analyze uploaded invoices/images, or switch to **Direct RAG v0.80** mode for direct statutory adjudication reports.',
   },
 ]
-
-export function generateBotReply(userText = '') {
-  const normalizedText = userText.toLowerCase()
-
-  if (normalizedText.includes('iphone') || normalizedText.includes('phone')) {
-    return 'For an iPhone imported from the US to India, the effective cost may include basic customs duty, GST, and any applicable social welfare surcharge. A rough estimate would depend on the product category, declared value, and HS code classification. I can help break this down for your exact shipment.'
-  }
-
-  if (normalizedText.includes('handbag') || normalizedText.includes('bag')) {
-    return 'Luxury bags often attract a higher import duty depending on material, origin, and applicable trade policy. The total landed cost typically includes customs duty, GST, and other regulatory charges. Please share the brand, value, and declaration details for a more precise estimate.'
-  }
-
-  if (normalizedText.includes('notice') || normalizedText.includes('document') || normalizedText.includes('customs')) {
-    return 'I can review customs notices and documents to spot tariff triggers, tax liabilities, and compliance notes. Please upload the notice or a photo/PDF of the document, and I will summarise the important points.'
-  }
-
-  return 'I can estimate tariff impact, explain customs duty, and interpret your documents. Share the product type, country of origin, destination, and declared value so I can give a more accurate answer.'
-}

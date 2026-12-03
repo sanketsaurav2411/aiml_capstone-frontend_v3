@@ -6,13 +6,18 @@ export const CHAT_COPY = Object.freeze({
   logoutFailed: 'Unable to log out. Please try again.',
   logoutLabel: 'Log out',
   logoutLoadingLabel: 'Logging out...',
-  sendLoadingLabel: 'Sending...',
+  sendLoadingLabel: 'Analyzing...',
   emptyMessageFallback: 'Please review the attached document.',
   replyFallbackTopic: 'customs document',
   composerPlaceholder:
-    'Ask a question about HS Code or tariff for a product.',
-  uploadLabel: 'Upload',
+    'Ask about HS classification, customs tariff %, duty calculation, or upload an invoice PDF/image... (Enter to send)',
+  uploadLabel: 'Attach invoice PDF or image',
   sendLabel: 'Send',
+  newChatLabel: '+ New Chat',
+  agentModeLabel: 'Agent V1.7',
+  ragModeLabel: 'Direct RAG v0.80',
+  agentModeHint: 'Stateful multi-turn agent with RAG v0.80, duty calculator, invoice vision & web tools',
+  ragModeHint: 'Single-turn Hierarchical RAG v0.80 (3 Chroma collections + BGE-M3 + Gemini adjudication)',
 })
 
-export const CHAT_FILE_ACCEPT = '.pdf,.doc,.docx,.jpg,.jpeg,.png,.csv'
+export const CHAT_FILE_ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp'

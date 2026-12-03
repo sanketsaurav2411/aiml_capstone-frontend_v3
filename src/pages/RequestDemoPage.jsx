@@ -1,32 +1,27 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import ThemeToggle from '../components/ThemeToggle'
 import { ROUTES } from '../config/appConfig'
-import { submitDemoRequest } from '../services/demoApi'
+import { submitDemoRequest } from '../services/chatApi'
 
 const initialForm = {
   name: '',
   email: '',
+  mobile: '',
   company: '',
-  message: '',
+  message:
+    'We require automated tariff estimation and statutory customs notice review for our cross-border operations.',
 }
 
-const DEMO_COPY = Object.freeze({
-  missingContact: 'Name, email, company, and message are required.',
-  genericError: 'Unable to submit the demo request. Please try again.',
-  submittingLabel: 'Sending request...',
-  submitLabel: 'Submit request',
-})
-
-function RequestDemoPage() {
+function RequestDemoPage({ authToken }) {
   const [formData, setFormData] = useState(initialForm)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   const handleChange = (event) => {
     const { name, value } = event.target
     setFormData((current) => ({ ...current, [name]: value }))
-
     if (error) {
       setError('')
     }
@@ -34,56 +29,53 @@ function RequestDemoPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-
-    const name = formData.name.trim()
-    const email = formData.email.trim()
-    const company = formData.company.trim()
-    const message = formData.message.trim()
-
-    if (!name || !email || !company || !message) {
-      setError(DEMO_COPY.missingContact)
-      return
-    }
-
-    setIsSubmitting(true)
+    setIsLoading(true)
     setError('')
 
     try {
-      await submitDemoRequest({ name, email, company, message })
+      await submitDemoRequest({
+        token: authToken,
+        name: formData.name,
+        email: formData.email,
+        mobile: formData.mobile,
+        company: formData.company,
+        message: formData.message,
+      })
       setSubmitted(true)
-    } catch (submitError) {
-      console.log(submitError)
-      setError(submitError.message || DEMO_COPY.genericError)
+    } catch (err) {
+      setError(err?.message || 'Unable to submit demo request. Please try again.')
     } finally {
-      setIsSubmitting(false)
+      setIsLoading(false)
     }
   }
 
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-brand-row">
-          <div className="brand-mark">T</div>
-          <div>
-            <div className="brand-name">Tariffic AI</div>
-            <div className="brand-tag">Request a demo</div>
-          </div>
+        <div className="auth-header-row">
+          <Link to={ROUTES.home} className="brand-wrap">
+            <div className="brand-mark">TF</div>
+            <div className="brand-text">
+              <span className="brand-name">TariffFlow AI</span>
+              <span className="brand-tag">Customs &amp; Trade Intelligence</span>
+            </div>
+          </Link>
+          <ThemeToggle />
         </div>
 
-        <h1>Book a demo</h1>
+        <h1>Request a Demo</h1>
         <p className="auth-subtitle">
-          Tell us how to reach you and our team will contact you about the tariff chatbot.
+          Schedule a personalized walkthrough of TariffFlow AI&apos;s customs duty engine and compliance tools.
         </p>
+
         {submitted ? (
-          <div className="demo-box success-box">
-            <strong>Request submitted successfully</strong>
-            <span>We will contact you shortly at {formData.email}.</span>
-            <Link
-              to={ROUTES.login}
-              className="primary-button full-width"
-              style={{ marginTop: '12px' }}
-            >
-              Continue to Login
+          <div className="success-box">
+            <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>Request Submitted Successfully</div>
+            <div style={{ fontSize: '0.82rem', opacity: 0.9 }}>
+              Thank you! Our trade solutions team will contact you shortly at <code>{formData.email}</code>.
+            </div>
+            <Link to={ROUTES.login} className="primary-button" style={{ marginTop: '12px', width: '100%' }}>
+              Proceed to Sign In
             </Link>
           </div>
         ) : (
@@ -91,7 +83,7 @@ function RequestDemoPage() {
             {error && <div className="error-message">{error}</div>}
 
             <label>
-              Full name
+              Full Name
               <input
                 type="text"
                 name="name"
@@ -99,14 +91,11 @@ function RequestDemoPage() {
                 onChange={handleChange}
                 placeholder="Jane Doe"
                 required
-                minLength={2}
-                maxLength={100}
-                disabled={isSubmitting}
               />
             </label>
 
             <label>
-              Email address
+              Work Email Address
               <input
                 type="email"
                 name="email"
@@ -114,47 +103,57 @@ function RequestDemoPage() {
                 onChange={handleChange}
                 placeholder="you@company.com"
                 required
-                disabled={isSubmitting}
               />
             </label>
 
             <label>
-              Company name
+              Mobile Number
+              <input
+                type="tel"
+                name="mobile"
+                value={formData.mobile}
+                onChange={handleChange}
+                placeholder="+91 98765 43210"
+                required
+              />
+            </label>
+
+            <label>
+              Company / Organization
               <input
                 type="text"
                 name="company"
                 value={formData.company}
                 onChange={handleChange}
                 placeholder="Your company name"
-                minLength={2}
-                maxLength={150}
-                disabled={isSubmitting}
               />
             </label>
 
             <label>
-              Message
-              <input
-                type="text"
+              Requirements &amp; Scope
+              <textarea
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
-                placeholder="We would like to book a product demo."
+                rows={3}
+                placeholder="Describe your product categories, trade lanes, or customs compliance goals..."
                 required
-                minLength={10}
-                maxLength={1000}
-                disabled={isSubmitting}
               />
             </label>
 
-            <button type="submit" className="primary-button full-width" disabled={isSubmitting}>
-              {isSubmitting ? DEMO_COPY.submittingLabel : DEMO_COPY.submitLabel}
+            <button
+              type="submit"
+              className="primary-button"
+              style={{ width: '100%' }}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Submitting Request...' : 'Submit Request'}
             </button>
           </form>
         )}
 
         <p className="login-footer">
-          <Link to={ROUTES.home}>Back to home</Link>
+          Return to <Link to={ROUTES.home}>Home</Link>
         </p>
       </div>
     </div>
